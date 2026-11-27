@@ -1,0 +1,13 @@
+@mongo = http://127.0.0.1:8081
+
+### Сохранить профиль
+PUT {{mongo}}/api/profiles/1
+Content-Type: application/json
+
+< ./profile.json
+
+### Прочитать профиль
+GET {{mongo}}/api/profiles/1
+
+### Несуществующий профиль
+GET {{mongo}}/api/profiles/99

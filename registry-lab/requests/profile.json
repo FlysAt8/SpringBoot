@@ -1,0 +1,7 @@
+{
+  "contacts": {
+    "email": "anna@example.org",
+    "city": "Ekaterinburg"
+  },
+  "interests": ["Java", "SQL"]
+}

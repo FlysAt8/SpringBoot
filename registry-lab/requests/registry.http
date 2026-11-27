@@ -1,0 +1,29 @@
+@registry = http://127.0.0.1:8080
+
+### Список студентов
+GET {{registry}}/api/students
+
+### Сравнение IT
+GET {{registry}}/api/lab07/compare?faculty=IT
+
+### Сравнение Math
+GET {{registry}}/api/lab07/compare?faculty=Math
+
+### Несуществующий факультет
+GET {{registry}}/api/lab07/compare?faculty=Other
+
+### Добавить студента
+POST {{registry}}/api/students
+Content-Type: application/json
+
+< ./student.json
+
+> {%
+    if (response.status === 201) {
+        client.global.set("createdStudentId", response.body.id);
+    }
+%}
+
+### Прочитать созданного студента
+# Сначала выполните «Добавить студента» на PostgreSQL.
+GET {{registry}}/api/students/{{createdStudentId}}
