@@ -1,0 +1,36 @@
+@registry = http://127.0.0.1:8080
+
+### Список студентов
+GET {{registry}}/api/students
+
+### Прочитать студента 1
+GET {{registry}}/api/students/1
+
+### Прочитать студента 4
+GET {{registry}}/api/students/4
+
+### Изменить студента 1
+# Файл обновляет данные учебной записи 1. Для повтора измените age.
+PUT {{registry}}/api/students/1
+Content-Type: application/json
+
+< ./update-student.json
+
+### Создать студента
+POST {{registry}}/api/students
+Content-Type: application/json
+
+< ./student.json
+
+> {%
+    if (response.status === 201) {
+        client.global.set("createdStudentId", response.body.id);
+    }
+%}
+
+### Прочитать созданного студента
+GET {{registry}}/api/students/{{createdStudentId}}
+
+### Удалить созданного студента
+# Выполняйте отдельно, если проверяете удаление и очистку кэша.
+DELETE {{registry}}/api/students/{{createdStudentId}}

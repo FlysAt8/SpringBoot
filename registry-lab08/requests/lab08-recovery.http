@@ -1,0 +1,30 @@
+@baseUrl = http://127.0.0.1:8080
+
+### Создать контрольную запись Mira Volkova
+# Выполняйте только под 00 PostgreSQL при отсутствии контрольной записи.
+POST {{baseUrl}}/api/students
+Content-Type: application/json
+
+< ./handoff-student.json
+
+> {%
+    client.global.clear("recoveredHandoffStudentId");
+    client.test("Контрольная запись создана", function () {
+        client.assert(response.status === 201, "Ожидался HTTP 201");
+        client.assert(response.body.id > 0, "В ответе нет ID");
+    });
+    if (response.status === 201) {
+        client.global.set("recoveredHandoffStudentId", response.body.id);
+    }
+%}
+
+### Прочитать восстановленную запись
+GET {{baseUrl}}/api/students/{{recoveredHandoffStudentId}}
+
+> {%
+    client.test("Контрольная запись найдена", function () {
+        client.assert(response.status === 200, "Ожидался HTTP 200");
+        client.assert(response.body.name === "Mira" && response.body.surname === "Volkova",
+            "Ожидалась запись Mira Volkova");
+    });
+%}
