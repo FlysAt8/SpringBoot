@@ -1,0 +1,11 @@
+**/target/
+.idea/
+*.iml
+.DS_Store
+.env
+.http-client/
+.kafka/
+lab08-kafka-data/
+lab09-legacy.dump
+lab09-students-before.csv
+lab09-students-after.csv

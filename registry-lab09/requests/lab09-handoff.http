@@ -1,0 +1,54 @@
+@registry = http://127.0.0.1:8080
+@handoffStudentId = REPLACE_WITH_ID
+
+### Прочитать контрольную запись
+# Запустите только с конфигурацией «02 Обновление копии». Подставьте контрольный ID, сверенный в ЛР №8.
+< {%
+    client.global.clear("verifiedHandoffId");
+    client.global.clear("handoffEmailBody");
+%}
+GET {{registry}}/api/students/{{handoffStudentId}}
+
+> {%
+    if (response.status === 200) {
+        const student = response.body;
+        const expectedId = request.url().split("/").pop();
+        if (String(student.id) !== expectedId) {
+            throw new Error("ID ответа не совпадает с запрошенным");
+        }
+        client.global.set("verifiedHandoffId", expectedId);
+        client.global.set("handoffEmailBody", JSON.stringify({
+            name: student.name,
+            surname: student.surname,
+            faculty: student.faculty,
+            age: student.age,
+            email: "registry.handoff@example.org"
+        }));
+    }
+%}
+
+### Записать контрольный email
+# Сначала выполните GET выше и сверьте ID, имя и фамилию.
+< {%
+    const expectedId = request.url.tryGetSubstituted().split("/").pop();
+    if (client.global.get("verifiedHandoffId") !== expectedId) {
+        throw new Error("Сначала прочитайте и сверьте запись с этим ID");
+    }
+%}
+PUT {{registry}}/api/students/{{handoffStudentId}}
+Content-Type: application/json
+
+{{handoffEmailBody}}
+
+### Проверить контрольный email
+GET {{registry}}/api/students/{{handoffStudentId}}
+
+> {%
+    client.test("Контрольный email сохранён", function () {
+        client.assert(response.status === 200, "Ожидался HTTP 200");
+        client.assert(String(response.body.id) === client.global.get("verifiedHandoffId"),
+            "ID изменился после PUT");
+        client.assert(response.body.email === "registry.handoff@example.org",
+            "Ожидался registry.handoff@example.org");
+    });
+%}

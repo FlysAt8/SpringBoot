@@ -1,0 +1,7 @@
+{
+  "name": "NAME_FROM_GET",
+  "surname": "SURNAME_FROM_GET",
+  "faculty": "FACULTY_FROM_GET",
+  "age": "AGE_FROM_GET",
+  "email": "registry.handoff@example.org"
+}

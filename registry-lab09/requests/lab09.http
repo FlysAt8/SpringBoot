@@ -1,0 +1,34 @@
+@registry = http://127.0.0.1:8080
+
+### Список студентов
+GET {{registry}}/api/students
+
+### Создать студента
+< {%
+    client.global.clear("createdStudentId");
+%}
+POST {{registry}}/api/students
+Content-Type: application/json
+
+< ./student-email.json
+
+> {%
+    if (response.status === 201) {
+        client.global.set("createdStudentId", response.body.id);
+    }
+%}
+
+### Прочитать созданного студента
+GET {{registry}}/api/students/{{createdStudentId}}
+
+### Обновить email созданного студента
+PUT {{registry}}/api/students/{{createdStudentId}}
+Content-Type: application/json
+
+< ./update-student-email.json
+
+### Отклонить неверный email
+POST {{registry}}/api/students
+Content-Type: application/json
+
+< ./invalid-email.json
