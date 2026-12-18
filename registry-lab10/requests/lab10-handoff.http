@@ -1,0 +1,20 @@
+@registry = http://127.0.0.1:8080
+@handoffStudentId = 8
+
+### Сверить ID и email на копии
+# Конфигурация «01 Реестр с данными». Укажите ID из итогового GET ЛР №9.
+# Сравните id в ответе с сохранённым числом из ЛР №9.
+# @no-redirect
+# @no-cookie-jar
+GET {{registry}}/api/students/{{handoffStudentId}}
+Authorization: Basic viewer viewer-lab10
+
+> {%
+    client.test("Контрольный email перенесён", function () {
+        client.assert(response.status === 200, "Ожидался HTTP 200");
+        client.assert(String(response.body.id) === request.url().split("/").pop(),
+            "ID ответа отличается от запрошенного ID из ЛР №9");
+        client.assert(response.body.email === "registry.handoff@example.org",
+            "Ожидался email, сохранённый на копии в ЛР №9");
+    });
+%}

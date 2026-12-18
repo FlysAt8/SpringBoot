@@ -1,0 +1,10 @@
+**/target/
+.idea/
+*.iml
+.DS_Store
+.env
+.http-client/
+.kafka/
+lab08-kafka-data/
+*.dump
+lab10-*.cookies

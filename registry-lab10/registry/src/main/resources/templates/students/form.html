@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Новый студент</title>
+</head>
+<body>
+    <h1>Новый студент</h1>
+    <form th:action="@{/students}" th:object="${student}" method="post" novalidate>
+        <p>
+            <label for="name">Имя</label>
+            <input id="name" type="text" th:field="*{name}" maxlength="60" required>
+            <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+        </p>
+        <p>
+            <label for="surname">Фамилия</label>
+            <input id="surname" type="text" th:field="*{surname}" maxlength="60" required>
+            <span th:if="${#fields.hasErrors('surname')}" th:errors="*{surname}"></span>
+        </p>
+        <p>
+            <label for="faculty">Факультет</label>
+            <input id="faculty" type="text" th:field="*{faculty}" maxlength="40" required>
+            <span th:if="${#fields.hasErrors('faculty')}" th:errors="*{faculty}"></span>
+        </p>
+        <p>
+            <label for="age">Возраст</label>
+            <input id="age" type="number" th:field="*{age}" min="16" max="100" required>
+            <span th:if="${#fields.hasErrors('age')}" th:errors="*{age}"></span>
+        </p>
+        <p>
+            <label for="email">Email</label>
+            <input id="email" type="email" th:field="*{email}" maxlength="254">
+            <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+        </p>
+        <button type="submit">Сохранить</button>
+    </form>
+    <p><a th:href="@{/students}">Вернуться к списку</a></p>
+</body>
+</html>

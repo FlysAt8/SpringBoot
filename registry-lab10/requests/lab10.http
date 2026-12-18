@@ -1,0 +1,97 @@
+@registry = http://127.0.0.1:8080
+
+### 1 API без входа
+# @no-redirect
+# @no-cookie-jar
+GET {{registry}}/api/students
+
+### 2 Список с ролью VIEWER
+# @no-redirect
+# @no-cookie-jar
+GET {{registry}}/api/students
+Authorization: Basic viewer viewer-lab10
+
+### 3 CSRF для VIEWER
+# @no-redirect
+# @no-cookie-jar
+GET {{registry}}/api/csrf
+Authorization: Basic viewer viewer-lab10
+
+> {%
+    client.global.clear("viewerCsrf");
+    client.global.clear("viewerCookie");
+    if (response.status === 200) {
+        client.global.set("viewerCsrf", response.body.token);
+        client.global.set("viewerCookie", response.headers.valueOf("Set-Cookie").split(";")[0]);
+    }
+%}
+
+### 4 VIEWER с токеном
+# @no-redirect
+# @no-cookie-jar
+POST {{registry}}/api/students
+Authorization: Basic viewer viewer-lab10
+Cookie: {{viewerCookie}}
+X-CSRF-TOKEN: {{viewerCsrf}}
+Content-Type: application/json
+
+< ./registry-student.json
+
+### 5 CSRF для ADMIN
+# @no-redirect
+# @no-cookie-jar
+GET {{registry}}/api/csrf
+Authorization: Basic admin admin-lab10
+
+> {%
+    client.global.clear("adminCsrf");
+    client.global.clear("adminCookie");
+    if (response.status === 200) {
+        client.global.set("adminCsrf", response.body.token);
+        client.global.set("adminCookie", response.headers.valueOf("Set-Cookie").split(";")[0]);
+    }
+%}
+
+### 6 ADMIN без заголовка CSRF
+# @no-redirect
+# @no-cookie-jar
+POST {{registry}}/api/students
+Authorization: Basic admin admin-lab10
+Cookie: {{adminCookie}}
+Content-Type: application/json
+
+< ./registry-student.json
+
+### 7 ADMIN без cookie
+# @no-redirect
+# @no-cookie-jar
+POST {{registry}}/api/students
+Authorization: Basic admin admin-lab10
+X-CSRF-TOKEN: {{adminCsrf}}
+Content-Type: application/json
+
+< ./registry-student.json
+
+### 8 ADMIN с токеном и cookie
+# @no-redirect
+# @no-cookie-jar
+POST {{registry}}/api/students
+Authorization: Basic admin admin-lab10
+Cookie: {{adminCookie}}
+X-CSRF-TOKEN: {{adminCsrf}}
+Content-Type: application/json
+
+< ./registry-student.json
+
+> {%
+    client.global.clear("createdStudentId");
+    if (response.status === 201) {
+        client.global.set("createdStudentId", response.body.id);
+    }
+%}
+
+### 9 Чтение созданной записи
+# @no-redirect
+# @no-cookie-jar
+GET {{registry}}/api/students/{{createdStudentId}}
+Authorization: Basic viewer viewer-lab10

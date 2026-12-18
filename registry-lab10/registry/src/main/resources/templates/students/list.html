@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Реестр студентов</title>
+</head>
+<body>
+    <h1>Реестр студентов</h1>
+    <p th:if="${canCreate}"><a th:href="@{/students/new}">Добавить студента</a></p>
+    <p th:if="${#lists.isEmpty(students)}">Пока нет записей.</p>
+    <table th:unless="${#lists.isEmpty(students)}">
+        <caption>Студенты</caption>
+        <thead>
+            <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Имя</th>
+                <th scope="col">Фамилия</th>
+                <th scope="col">Факультет</th>
+                <th scope="col">Возраст</th>
+                <th scope="col">Email</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- ЛР 10: выведите одну строку на каждого студента. -->
+            <tr th:each="student : ${students}">
+                <td th:text="${student.id}"></td>
+                <td th:text="${student.name}"></td>
+                <td th:text="${student.surname}"></td>
+                <td th:text="${student.faculty}"></td>
+                <td th:text="${student.age}"></td>
+                <td th:text="${student.email}"></td>
+            </tr>
+        </tbody>
+    </table>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Выйти</button>
+    </form>
+</body>
+</html>
